@@ -1,5 +1,5 @@
 --=====================================================================
---  NORMALNIY HUB  v9.0   •   стабильная сборка
+--  NORMALNIY HUB  v2.0   •   стабильная сборка
 --
 --  ⬇ ВСТАВЬ RAW-ССЫЛКУ НА ЭТОТ ФАЙЛ (нужно только для автозапуска) ⬇
 local HUB_URL = "https://raw.githubusercontent.com/doloword-hash/botscriptts.3/refs/heads/main/NORMALNIYHUB.lua"
@@ -282,7 +282,7 @@ local function createHub()
 	local guiParent = CoreGui
 	pcall(function() if typeof(gethui) == "function" then guiParent = gethui() end end)
 	local sg = new("ScreenGui", {
-		Name = "NormalniyHub_V9", ResetOnSpawn = false, IgnoreGuiInset = true,
+		Name = "NormalniyHub_V2", ResetOnSpawn = false, IgnoreGuiInset = true,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 9999,
 	})
 	if not pcall(function() sg.Parent = guiParent end) or not sg.Parent then
@@ -354,7 +354,7 @@ local function createHub()
 	bindTheme(title, "TextColor3")
 	new("TextLabel", {
 		Size = UDim2.new(1, -14, 0, 14), Position = UDim2.new(0, 15, 0, 26), BackgroundTransparency = 1,
-		Text = "v9  •  настройки сохраняются сами", Font = Enum.Font.Gotham, TextSize = 10,
+		Text = "v2  •  настройки сохраняются сами", Font = Enum.Font.Gotham, TextSize = 10,
 		TextColor3 = Color3.fromRGB(132, 137, 146), TextXAlignment = Enum.TextXAlignment.Left,
 	}, dragZone)
 
@@ -1871,7 +1871,7 @@ local function createHub()
 			end)
 		end)
 		hint(pageCfg, (canSave and ("Файл настроек: " .. FILE) or "Экзекутор без writefile/readfile — настройки не переживут перезаход.")
-			.. "\nNORMALNIY HUB v9  •  PlaceId " .. PLACE_ID)
+			.. "\nNORMALNIY HUB v2  •  PlaceId " .. PLACE_ID)
 	end)
 
 	-- ---------- перетаскивание / ресайз ----------
