@@ -146,11 +146,12 @@ local SCRIPTS_DATA = {
 	{Name = "NormalniyMM2",         Tag = "Читы",    Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/V5.lua"},
 	{Name = "Teleport (TAB)",       Tag = "Утилиты", Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Teleport.lua"},
 	{Name = "Dex Explorer",         Tag = "Утилиты", Url = "https://raw.githubusercontent.com/peyton2465/Dex/master/out.lua"},
-	{Name = "Калл Ростислава",      Tag = "Читы",    Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/RostickkBS_Menu.lua"},
-	{Name = "Fling GUI",            Tag = "Читы",    Url = "https://raw.githubusercontent.com/K1LAS1K/Ultimate-Fling-GUI/main/flingscript.lua"},
+	{Name = "RostBS",      Tag = "Читы",    Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/RostickkBS_Menu.lua"},
+	{Name = "Ultra Fling GUI",            Tag = "Утилиты",    Url = "https://raw.githubusercontent.com/sypcerr/scripts/refs/heads/main/UFGUI"},
 	{Name = "Полигон для скриптов", Tag = "Тест",    Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Poligonterstov.lua"},
-	{Name = "Анимации",             Tag = "Визуал",  Url = "https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"},
+	{Name = "Анимации",             Tag = "Утилиты",  Url = "https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"},
 	{Name = "Прицел",               Tag = "Визуал",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Pricel.lua"},
+	{Name = "Legends of speed",               Tag = "Читы",  Url = "https://pastefy.app/IzSlcopX/raw"},
 }
 local CATEGORIES = {"Все", "Читы", "Утилиты", "Визуал", "Тест"}
 
