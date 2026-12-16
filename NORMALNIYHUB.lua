@@ -3,7 +3,7 @@
 --  Одна вкладка — один смысл. Всё сохраняется само. Окно всегда одно.
 --
 --  ⬇ ВСТАВЬ RAW-ССЫЛКУ НА ЭТОТ ФАЙЛ (нужно для автозапуска после перезахода)
-local HUB_URL = ""
+local HUB_URL = "https://raw.githubusercontent.com/doloword-hash/botscriptts.3/refs/heads/main/NORMALNIYHUB.lua"
 --=====================================================================
 local BRAND       = "NORMALNIY HUB"
 local VERSION     = "V2"
