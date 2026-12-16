@@ -1,5 +1,5 @@
 --=====================================================================
---  NORMALNIY HUB  v2.0   •   стабильная сборка
+--  NORMALNIY HUB  v9.0   •   стабильная сборка
 --
 --  ⬇ ВСТАВЬ RAW-ССЫЛКУ НА ЭТОТ ФАЙЛ (нужно только для автозапуска) ⬇
 local HUB_URL = "https://raw.githubusercontent.com/doloword-hash/botscriptts.3/refs/heads/main/NORMALNIYHUB.lua"
@@ -39,11 +39,10 @@ local SCRIPTS_DATA = {
 	{Name = "Teleport (TAB)",       Tag = "Утилиты", Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Teleport.lua"},
 	{Name = "Dex Explorer",         Tag = "Утилиты", Url = "https://raw.githubusercontent.com/peyton2465/Dex/master/out.lua"},
 	{Name = "Калл Ростислава",      Tag = "Читы",    Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/RostickkBS_Menu.lua"},
-	{Name = "Ultimate Fling GUI",            Tag = "Читы",    Url = "https://raw.githubusercontent.com/sypcerr/scripts/refs/heads/main/UFGUI"},
+	{Name = "Fling GUI",            Tag = "Читы",    Url = "https://raw.githubusercontent.com/K1LAS1K/Ultimate-Fling-GUI/main/flingscript.lua"},
 	{Name = "Полигон для скриптов", Tag = "Тест",    Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Poligonterstov.lua"},
 	{Name = "Анимации",             Tag = "Визуал",  Url = "https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"},
 	{Name = "Прицел",               Tag = "Визуал",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Pricel.lua"},
-	{Name = "Legends of speed",               Tag = "Читы",  Url = "https://pastefy.app/IzSlcopX/raw"},
 }
 local CATEGORIES = {"Все", "Читы", "Утилиты", "Визуал", "Тест"}
 
@@ -283,7 +282,7 @@ local function createHub()
 	local guiParent = CoreGui
 	pcall(function() if typeof(gethui) == "function" then guiParent = gethui() end end)
 	local sg = new("ScreenGui", {
-		Name = "NormalniyHub_V2", ResetOnSpawn = false, IgnoreGuiInset = true,
+		Name = "NormalniyHub_V9", ResetOnSpawn = false, IgnoreGuiInset = true,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 9999,
 	})
 	if not pcall(function() sg.Parent = guiParent end) or not sg.Parent then
@@ -355,7 +354,7 @@ local function createHub()
 	bindTheme(title, "TextColor3")
 	new("TextLabel", {
 		Size = UDim2.new(1, -14, 0, 14), Position = UDim2.new(0, 15, 0, 26), BackgroundTransparency = 1,
-		Text = "v2  •  настройки сохраняются сами", Font = Enum.Font.Gotham, TextSize = 10,
+		Text = "v9  •  настройки сохраняются сами", Font = Enum.Font.Gotham, TextSize = 10,
 		TextColor3 = Color3.fromRGB(132, 137, 146), TextXAlignment = Enum.TextXAlignment.Left,
 	}, dragZone)
 
@@ -1417,6 +1416,195 @@ local function createHub()
 		end, true)
 	end)
 
+	--===================== ПЕРЕЗАХОД / СЕРВЕР ==========================
+	local TeleportService = game:GetService("TeleportService")
+
+	if cfg.AutoRejoin == nil then cfg.AutoRejoin = true end
+	if cfg.RejoinDelay == nil then cfg.RejoinDelay = 3 end
+	if cfg.RejoinTries == nil then cfg.RejoinTries = 5 end
+	if cfg.RejoinAnyServer == nil then cfg.RejoinAnyServer = true end
+	if cfg.RejoinRetryOnFail == nil then cfg.RejoinRetryOnFail = true end
+	if cfg.SavedJobId == nil then cfg.SavedJobId = "" end
+
+	local lastJobId, lastPlaceId = game.JobId, game.PlaceId
+	local rejoining = false
+	local statusLbl
+
+	local function setRejoinStatus(txt)
+		if statusLbl and statusLbl.Parent then statusLbl.Text = "Статус: " .. txt end
+	end
+
+	local function rejoinSame(reason)
+		if rejoining then return end
+		rejoining = true
+		local tries = math.max(1, math.floor(cfg.RejoinTries or 5))
+		local pause = math.max(1, cfg.RejoinDelay or 3)
+		if game.JobId ~= "" then lastJobId = game.JobId end
+		notify("Перезаход", reason or "Возвращаюсь на тот же сервер", 4)
+		play("swoosh")
+		setupQueue()
+		saveNow()
+		task.spawn(function()
+			for attempt = 1, tries do
+				if not alive then break end
+				setRejoinStatus("попытка " .. attempt .. " из " .. tries)
+				local toAny = (attempt == tries) and cfg.RejoinAnyServer
+				local ok, err
+				if lastJobId ~= "" and not toAny then
+					ok, err = pcall(function()
+						TeleportService:TeleportToPlaceInstance(lastPlaceId, lastJobId, LocalPlayer)
+					end)
+				else
+					ok, err = pcall(function() TeleportService:Teleport(lastPlaceId, LocalPlayer) end)
+				end
+				if not ok then
+					logError("перезаход", err)
+					if cfg.RejoinAnyServer then
+						pcall(function() TeleportService:Teleport(lastPlaceId, LocalPlayer) end)
+					end
+				end
+				task.wait(pause + attempt)
+			end
+			rejoining = false
+			if alive then
+				setRejoinStatus("не вышло — попробуй вручную")
+				notify("Перезаход не удался", "Сервер закрыт или экзекутор блокирует телепорт", 6)
+			end
+		end)
+	end
+
+	-- детектор 1: опрос сообщения об ошибке (работает почти везде)
+	task.spawn(function()
+		while alive do
+			if game.JobId ~= "" then lastJobId = game.JobId end
+			task.wait(3)
+			if cfg.AutoRejoin and not rejoining then
+				local ok, msg = pcall(function() return GuiService:GetErrorMessage() end)
+				if ok and type(msg) == "string" and msg ~= "" then
+					rejoinSame("Дисконнект: " .. msg:sub(1, 70))
+				end
+			end
+		end
+	end)
+
+	-- детектор 2: сигнал об ошибке соединения
+	conn(GuiService.ErrorMessageChanged, function(msg)
+		if not cfg.AutoRejoin or rejoining then return end
+		msg = tostring(msg or "")
+		if msg == "" then return end
+		task.delay(0.5, function() rejoinSame("Кик: " .. msg:sub(1, 70)) end)
+	end)
+
+	-- детектор 3: окно «Disconnected» в CoreGui
+	task.spawn(function()
+		local overlay
+		pcall(function()
+			local pg = CoreGui:WaitForChild("RobloxPromptGui", 15)
+			if pg then overlay = pg:WaitForChild("promptOverlay", 15) end
+		end)
+		if not overlay or not alive then return end
+		conn(overlay.ChildAdded, function(child)
+			if not cfg.AutoRejoin or rejoining then return end
+			if child.Name ~= "ErrorPrompt" then return end
+			task.spawn(function()
+				task.wait(0.7)
+				local parts = {}
+				pcall(function()
+					for _, d in ipairs(child:GetDescendants()) do
+						if d:IsA("TextLabel") and d.Text ~= "" then parts[#parts + 1] = d.Text end
+					end
+				end)
+				local msg = table.concat(parts, " ")
+				rejoinSame(msg ~= "" and ("Кик: " .. msg:sub(1, 70)) or "Сервер разорвал соединение")
+			end)
+		end)
+	end)
+
+	-- повтор, если сам телепорт отклонён
+	conn(TeleportService.TeleportInitFailed, function(plr, result, message)
+		if plr ~= LocalPlayer then return end
+		setRejoinStatus("телепорт отклонён (" .. tostring(result) .. ")")
+		if rejoining or not cfg.AutoRejoin or not cfg.RejoinRetryOnFail then return end
+		task.delay(2, function()
+			if not alive then return end
+			if cfg.RejoinAnyServer then
+				setupQueue()
+				pcall(function() TeleportService:Teleport(lastPlaceId, LocalPlayer) end)
+			else
+				rejoinSame("Повтор телепорта")
+			end
+		end)
+	end)
+
+	buildPage(pageAuto, "СЕРВЕР", function()
+		section(pageAuto, "СЕРВЕР И ПЕРЕЗАХОД")
+
+		local jobCard = new("Frame", {Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Color3.fromRGB(23, 24, 29), BorderSizePixel = 0}, pageAuto)
+		corner(jobCard, 10)
+		new("TextLabel", {
+			Size = UDim2.new(1, -112, 1, 0), Position = UDim2.new(0, 12, 0, 0), BackgroundTransparency = 1,
+			Text = "JobId: " .. (game.JobId ~= "" and (game.JobId:sub(1, 14) .. "...") or "—"),
+			Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = Color3.fromRGB(234, 237, 243),
+			TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+		}, jobCard)
+		local copyJob = new("TextButton", {
+			Size = UDim2.new(0, 92, 0, 26), Position = UDim2.new(1, -102, 0.5, -13), BackgroundColor3 = Color3.fromRGB(35, 37, 44),
+			Text = "Скопировать", Font = Enum.Font.GothamMedium, TextSize = 10, TextColor3 = Color3.fromRGB(228, 231, 238),
+			AutoButtonColor = false, BorderSizePixel = 0,
+		}, jobCard)
+		corner(copyJob, 8)
+		copyJob.MouseButton1Click:Connect(function()
+			if typeof(setclipboard) == "function" then pcall(setclipboard, game.JobId) end
+			play("click"); notify("JobId скопирован", game.JobId, 4)
+		end)
+
+		button(pageAuto, "ПЕРЕЗАЙТИ НА ТОТ ЖЕ СЕРВЕР", function()
+			rejoinSame("Ручной перезаход")
+		end, true)
+
+		local srvRow = btnRow(pageAuto, 34)
+		smallBtn(srvRow, "Другой сервер", function()
+			setupQueue(); saveNow()
+			local ok, err = pcall(function() TeleportService:Teleport(lastPlaceId, LocalPlayer) end)
+			if not ok then notify("Телепорт не запустился", tostring(err):sub(1, 90), 5) end
+		end)
+		smallBtn(srvRow, "Запомнить сервер", function()
+			cfg.SavedJobId = game.JobId; saveNow()
+			notify("Сервер запомнен", game.JobId:sub(1, 20) .. "...", 4)
+		end)
+
+		statusLbl = new("TextLabel", {
+			Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, Text = "Статус: ожидание",
+			Font = Enum.Font.Gotham, TextSize = 10, TextColor3 = Color3.fromRGB(126, 131, 141),
+			TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+		}, pageAuto)
+
+		toggle(pageAuto, "Автоперезаход при кике", function() return cfg.AutoRejoin end, function(v) cfg.AutoRejoin = v end)
+		slider(pageAuto, "Пауза перед возвратом", 1, 15, function() return cfg.RejoinDelay end,
+			function(v) cfg.RejoinDelay = math.floor(v) end, function(v) return math.floor(v) .. " с" end)
+		slider(pageAuto, "Попыток возврата", 1, 10, function() return cfg.RejoinTries end,
+			function(v) cfg.RejoinTries = math.floor(v) end, function(v) return math.floor(v) .. " раз" end)
+		toggle(pageAuto, "Сервер закрыт — зайти в другой", function() return cfg.RejoinAnyServer end, function(v) cfg.RejoinAnyServer = v end)
+		toggle(pageAuto, "Повтор при ошибке телепорта", function() return cfg.RejoinRetryOnFail end, function(v) cfg.RejoinRetryOnFail = v end)
+
+		local jobBox = input(pageAuto, "JobId сервера, куда вернуться", cfg.SavedJobId)
+		button(pageAuto, "ЗАЙТИ ПО JOB ID", function()
+			local j = trim(jobBox.Text)
+			if j == "" then notify("Пустой JobId", "Вставь id сервера или нажми «Запомнить сервер»", 4) return end
+			cfg.SavedJobId = j; saveNow(); setupQueue()
+			local ok, err = pcall(function()
+				TeleportService:TeleportToPlaceInstance(lastPlaceId, j, LocalPlayer)
+			end)
+			if not ok then
+				notify("Не удалось зайти", tostring(err):sub(1, 90), 5)
+				if cfg.RejoinAnyServer then pcall(function() TeleportService:Teleport(lastPlaceId, LocalPlayer) end) end
+			end
+		end)
+
+		hint(pageAuto, "Кик ловится тремя способами: сообщение об ошибке, сигнал соединения и окно «Disconnected». "
+			.. "Чтобы хаб вернулся вместе с тобой, задай HUB_URL вверху скрипта и включи «Перезапуск при телепорте».")
+	end)
+
 	--===================== ВКЛАДКА: ОПЦИИ ==============================
 	buildPage(pageCfg, "ОПЦИИ", function()
 		section(pageCfg, "ЦВЕТ ИНТЕРФЕЙСА")
@@ -1683,7 +1871,7 @@ local function createHub()
 			end)
 		end)
 		hint(pageCfg, (canSave and ("Файл настроек: " .. FILE) or "Экзекутор без writefile/readfile — настройки не переживут перезаход.")
-			.. "\nNORMALNIY HUB v2  •  PlaceId " .. PLACE_ID)
+			.. "\nNORMALNIY HUB v9  •  PlaceId " .. PLACE_ID)
 	end)
 
 	-- ---------- перетаскивание / ресайз ----------
