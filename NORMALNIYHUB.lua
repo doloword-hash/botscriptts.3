@@ -211,6 +211,7 @@ local SCRIPTS_DATA = {
 	{Name = "Анимации",             Tag = "Визуал",  Url = "https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"},
 	{Name = "Прицел",               Tag = "Визуал",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Pricel.lua"},
 	{Name = "Legends of speed",     Tag = "Читы",  Url = "https://pastefy.app/IzSlcopX/raw"},
+	{Name = "Admin panel",          Tag = "Читы",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/menu.lua"},
 }
 local CATEGORIES = {"Все", "Читы", "Утилиты", "Визуал", "Тест"}
 
