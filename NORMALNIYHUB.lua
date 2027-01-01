@@ -212,7 +212,7 @@ local SCRIPTS_DATA = {
 	{Name = "Прицел",               Tag = "Визуал",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/Pricel.lua"},
 	{Name = "Legends of speed",     Tag = "Читы",  Url = "https://pastefy.app/IzSlcopX/raw"},
 	{Name = "Admin panel",          Tag = "Читы",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/menu.lua"},
-	{Name = "Копирование Игрока",          Tag = "Утилиты",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/copying.lua"},	
+	{Name = "Копирование Игрока",   Tag = "Утилиты",  Url = "https://raw.githubusercontent.com/doloword-hash/botscr54iptts.lua/refs/heads/main/copying.lua"},	
 }
 local CATEGORIES = {"Все", "Читы", "Утилиты", "Визуал", "Тест"}
 
